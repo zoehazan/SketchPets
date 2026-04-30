@@ -24,6 +24,11 @@ struct DrawingCanvasView: View {
             } message: {
                 Text(viewModel.errorMessage ?? "")
             }
+            .sheet(isPresented: $viewModel.showResult) {
+                if let pet = viewModel.generatedPet {
+                    PetResultView(pet: pet)
+                }
+            }
         }
     }
 
