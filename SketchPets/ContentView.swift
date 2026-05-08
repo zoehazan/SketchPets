@@ -1,33 +1,26 @@
-//
-//  ContentView.swift
-//  SketchPets
-//
-//  Created by Zoe Hazan on 4/29/26.
-//
-
 import SwiftUI
 
 struct ContentView: View {
-    var body: some View {
-        TabView {
-            DrawingCanvasView()
-                .tabItem {
-                    Label("Draw", systemImage: "pencil.tip")
-                }
+    @EnvironmentObject var appState: AppState
 
-            PetWorldView()
-                .tabItem {
-                    Label("World", systemImage: "house")
-                }
+    var body: some View {
+        TabView(selection: $appState.selectedTab) {
+            DrawingCanvasView()
+                .tabItem { Label("Draw", systemImage: "pencil.tip") }
+                .tag(AppState.Tab.draw)
+
+            HomeView()
+                .tabItem { Label("Home", systemImage: "house") }
+                .tag(AppState.Tab.home)
 
             ShopView()
-                .tabItem {
-                    Label("Shop", systemImage: "storefront")
-                }
+                .tabItem { Label("Shop", systemImage: "storefront") }
+                .tag(AppState.Tab.shop)
         }
     }
 }
 
 #Preview {
     ContentView()
+        .environmentObject(AppState())
 }

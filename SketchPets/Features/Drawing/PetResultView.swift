@@ -3,6 +3,7 @@ import SwiftUI
 struct PetResultView: View {
     let pet: GeneratedPet
     @Environment(\.dismiss) private var dismiss
+    @EnvironmentObject var appState: AppState
 
     var body: some View {
         NavigationStack {
@@ -37,7 +38,9 @@ struct PetResultView: View {
                 Spacer()
 
                 Button("Keep Pet") {
-                    // TODO: save to Firestore and navigate to Pet World
+                    appState.currentPet = pet
+                    appState.selectedTab = .home
+                    // TODO: save to Firestore
                     dismiss()
                 }
                 .buttonStyle(.borderedProminent)
