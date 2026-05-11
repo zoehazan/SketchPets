@@ -6,6 +6,14 @@
 	objectVersion = 77;
 	objects = {
 
+/* Begin PBXBuildFile section */
+		11408A6E2FB256800010B626 /* Auth in Frameworks */ = {isa = PBXBuildFile; productRef = 11408A6D2FB256800010B626 /* Auth */; };
+		11408A702FB256800010B626 /* PostgREST in Frameworks */ = {isa = PBXBuildFile; productRef = 11408A6F2FB256800010B626 /* PostgREST */; };
+		11408A722FB256800010B626 /* Storage in Frameworks */ = {isa = PBXBuildFile; productRef = 11408A712FB256800010B626 /* Storage */; };
+		11408A7E2FB25DA90010B626 /* Supabase in Frameworks */ = {isa = PBXBuildFile; productRef = 11408A7D2FB25DA90010B626 /* Supabase */; };
+		11408A8F2FB26ADC0010B626 /* GoogleSignIn in Frameworks */ = {isa = PBXBuildFile; productRef = 11408A8E2FB26ADC0010B626 /* GoogleSignIn */; };
+/* End PBXBuildFile section */
+
 /* Begin PBXContainerItemProxy section */
 		114089A82FA2B48F0010B626 /* PBXContainerItemProxy */ = {
 			isa = PBXContainerItemProxy;
@@ -29,9 +37,22 @@
 		114089B12FA2B48F0010B626 /* SketchPetsUITests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = SketchPetsUITests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 /* End PBXFileReference section */
 
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		11408A912FB300000010B626 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				Info.plist,
+			);
+			target = 114089962FA2B48E0010B626 /* SketchPets */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
 /* Begin PBXFileSystemSynchronizedRootGroup section */
 		114089992FA2B48E0010B626 /* SketchPets */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				11408A912FB300000010B626 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
 			path = SketchPets;
 			sourceTree = "<group>";
 		};
@@ -52,6 +73,11 @@
 			isa = PBXFrameworksBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				11408A8F2FB26ADC0010B626 /* GoogleSignIn in Frameworks */,
+				11408A7E2FB25DA90010B626 /* Supabase in Frameworks */,
+				11408A722FB256800010B626 /* Storage in Frameworks */,
+				11408A702FB256800010B626 /* PostgREST in Frameworks */,
+				11408A6E2FB256800010B626 /* Auth in Frameworks */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -78,6 +104,7 @@
 				114089992FA2B48E0010B626 /* SketchPets */,
 				114089AA2FA2B48F0010B626 /* SketchPetsTests */,
 				114089B42FA2B48F0010B626 /* SketchPetsUITests */,
+				11408A7C2FB25DA90010B626 /* Frameworks */,
 				114089982FA2B48E0010B626 /* Products */,
 			);
 			sourceTree = "<group>";
@@ -90,6 +117,13 @@
 				114089B12FA2B48F0010B626 /* SketchPetsUITests.xctest */,
 			);
 			name = Products;
+			sourceTree = "<group>";
+		};
+		11408A7C2FB25DA90010B626 /* Frameworks */ = {
+			isa = PBXGroup;
+			children = (
+			);
+			name = Frameworks;
 			sourceTree = "<group>";
 		};
 /* End PBXGroup section */
@@ -112,6 +146,11 @@
 			);
 			name = SketchPets;
 			packageProductDependencies = (
+				11408A6D2FB256800010B626 /* Auth */,
+				11408A6F2FB256800010B626 /* PostgREST */,
+				11408A712FB256800010B626 /* Storage */,
+				11408A7D2FB25DA90010B626 /* Supabase */,
+				11408A8E2FB26ADC0010B626 /* GoogleSignIn */,
 			);
 			productName = SketchPets;
 			productReference = 114089972FA2B48E0010B626 /* SketchPets.app */;
@@ -195,6 +234,10 @@
 			);
 			mainGroup = 1140898E2FA2B48E0010B626;
 			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				11408A6C2FB256800010B626 /* XCRemoteSwiftPackageReference "supabase-swift" */,
+				11408A8D2FB26ADC0010B626 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */,
+			);
 			preferredProjectObjectVersion = 77;
 			productRefGroup = 114089982FA2B48E0010B626 /* Products */;
 			projectDirPath = "";
@@ -271,6 +314,8 @@
 /* Begin XCBuildConfiguration section */
 		114089B92FA2B48F0010B626 /* Debug */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 114089992FA2B48E0010B626 /* SketchPets */;
+			baseConfigurationReferenceRelativePath = Secrets.xcconfig;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -334,6 +379,8 @@
 		};
 		114089BA2FA2B48F0010B626 /* Release */ = {
 			isa = XCBuildConfiguration;
+			baseConfigurationReferenceAnchor = 114089992FA2B48E0010B626 /* SketchPets */;
+			baseConfigurationReferenceRelativePath = Secrets.xcconfig;
 			buildSettings = {
 				ALWAYS_SEARCH_USER_PATHS = NO;
 				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
@@ -397,7 +444,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"SketchPets/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SketchPets/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -425,7 +473,8 @@
 				CURRENT_PROJECT_VERSION = 1;
 				DEVELOPMENT_ASSET_PATHS = "\"SketchPets/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
-				GENERATE_INFOPLIST_FILE = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = SketchPets/Info.plist;
 				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
 				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
 				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
@@ -552,6 +601,53 @@
 			defaultConfigurationName = Release;
 		};
 /* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		11408A6C2FB256800010B626 /* XCRemoteSwiftPackageReference "supabase-swift" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/supabase/supabase-swift";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.5.1;
+			};
+		};
+		11408A8D2FB26ADC0010B626 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/google/GoogleSignIn-iOS";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 9.1.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		11408A6D2FB256800010B626 /* Auth */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 11408A6C2FB256800010B626 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Auth;
+		};
+		11408A6F2FB256800010B626 /* PostgREST */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 11408A6C2FB256800010B626 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = PostgREST;
+		};
+		11408A712FB256800010B626 /* Storage */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 11408A6C2FB256800010B626 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Storage;
+		};
+		11408A7D2FB25DA90010B626 /* Supabase */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 11408A6C2FB256800010B626 /* XCRemoteSwiftPackageReference "supabase-swift" */;
+			productName = Supabase;
+		};
+		11408A8E2FB26ADC0010B626 /* GoogleSignIn */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 11408A8D2FB26ADC0010B626 /* XCRemoteSwiftPackageReference "GoogleSignIn-iOS" */;
+			productName = GoogleSignIn;
+		};
+/* End XCSwiftPackageProductDependency section */
 	};
 	rootObject = 1140898F2FA2B48E0010B626 /* Project object */;
 }

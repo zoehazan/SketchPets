@@ -4,18 +4,27 @@ struct ContentView: View {
     @EnvironmentObject var appState: AppState
 
     var body: some View {
-        TabView(selection: $appState.selectedTab) {
-            DrawingCanvasView()
-                .tabItem { Label("Draw", systemImage: "pencil.tip") }
-                .tag(AppState.Tab.draw)
+        NavigationStack {
+            TabView(selection: $appState.selectedTab) {
+                DrawingCanvasView()
+                    .tabItem { Label("Draw", systemImage: "pencil.tip") }
+                    .tag(AppState.Tab.draw)
 
-            HomeView()
-                .tabItem { Label("Home", systemImage: "house") }
-                .tag(AppState.Tab.home)
+                HomeView()
+                    .tabItem { Label("Home", systemImage: "house") }
+                    .tag(AppState.Tab.home)
 
-            ShopView()
-                .tabItem { Label("Shop", systemImage: "storefront") }
-                .tag(AppState.Tab.shop)
+                ShopView()
+                    .tabItem { Label("Shop", systemImage: "storefront") }
+                    .tag(AppState.Tab.shop)
+            }
+            .toolbar {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Log Out") {
+                        Task { await AuthViewModel(appState: appState).signOut() }
+                    }
+                }
+            }
         }
     }
 }
