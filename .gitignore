@@ -1,4 +1,30 @@
+# Claude
 .claude/
-node_modules/
+
+# Secrets
 .env
 Secrets.xcconfig
+
+# Xcode
+*.xcuserstate
+*.xcuserdatad/
+xcuserdata/
+DerivedData/
+*.moved-to-trash/
+*.pbxuser
+*.mode1v3
+*.mode2v3
+*.perspectivev3
+
+# CocoaPods (if you ever use it)
+Pods/
+
+# Swift Package Manager
+.build/
+.swiftpm/
+
+# Node (if you ever add any tooling)
+node_modules/
+
+# macOS
+.DS_Store
