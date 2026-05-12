@@ -1,4 +1,5 @@
 import SpriteKit
+import Supabase
 
 final class HomeScene: SKScene {
 
@@ -35,8 +36,16 @@ final class HomeScene: SKScene {
 
     // MARK: - Public
     func updatePet(_ newPet: GeneratedPet?) {
+        guard newPet?.spriteUrl != pet?.spriteUrl else {
+            print("[HomeScene] updatePet: skipped (same URL)")
+            return
+        }
         pet = newPet
-        guard size.width > 0 else { return }
+        print("[HomeScene] updatePet: pet=\(newPet?.name ?? "nil"), size=\(size)")
+        guard size.width > 0 else {
+            print("[HomeScene] updatePet: size not ready, pet stored for didMove")
+            return
+        }
         petNode?.removeFromParent()
         petNode = nil
         addPetNode()
@@ -82,33 +91,49 @@ final class HomeScene: SKScene {
     }
 
     private func addPetNode() {
-        let node = SKSpriteNode(color: .systemGray3, size: petSize)
+        guard let urlString = pet?.spriteUrl, let url = URL(string: urlString) else {
+            print("[HomeScene] addPetNode: no valid URL, pet=\(pet?.name ?? "nil")")
+            return
+        }
+        print("[HomeScene] addPetNode: loading from \(urlString)")
+
+        let node = SKSpriteNode(color: .clear, size: petSize)
         node.anchorPoint = CGPoint(x: 0.5, y: 0)
         node.position    = CGPoint(x: 0, y: seamY - 20)
         node.zPosition   = 2
         node.name        = "pet"
+        node.alpha       = 0
         addChild(node)
         petNode = node
 
-        if let urlString = pet?.spriteUrl, let url = URL(string: urlString) {
-            loadImage(from: url, into: node)
-        } else {
-            let label = SKLabelNode(text: "?")
-            label.fontSize = 64
-            label.fontColor = .white
-            label.verticalAlignmentMode = .center
-            node.addChild(label)
-        }
+        loadImage(from: url, into: node)
     }
 
     private func loadImage(from url: URL, into node: SKSpriteNode) {
-        URLSession.shared.dataTask(with: url) { [weak node] data, _, _ in
-            guard let data, let image = UIImage(data: data) else { return }
+        // Private bucket: strip "/public" from the path for authenticated access
+        let authenticatedURL = URL(string: url.absoluteString.replacingOccurrences(of: "/object/public/", with: "/object/")) ?? url
+        var request = URLRequest(url: authenticatedURL)
+        if let token = supabase.auth.currentSession?.accessToken {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue(supabaseAnonKey, forHTTPHeaderField: "apikey")
+        }
+        URLSession.shared.dataTask(with: request) { [weak node] data, response, error in
+            if let error = error {
+                print("[HomeScene] loadImage error: \(error)")
+                return
+            }
+            let status = (response as? HTTPURLResponse)?.statusCode ?? -1
+            guard let data, let image = UIImage(data: data) else {
+                print("[HomeScene] loadImage: failed to create UIImage, status=\(status), dataSize=\(data?.count ?? 0)")
+                return
+            }
+            print("[HomeScene] loadImage: success, imageSize=\(image.size)")
             let texture = SKTexture(image: image)
             DispatchQueue.main.async {
                 node?.texture = texture
                 node?.color = .white
                 node?.colorBlendFactor = 0
+                node?.run(SKAction.fadeIn(withDuration: 0.3))
             }
         }.resume()
     }

@@ -38,7 +38,7 @@
 /* End PBXFileReference section */
 
 /* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
-		11408A912FB300000010B626 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+		11408A912FB300000010B626 /* Exceptions for "SketchPets" folder in "SketchPets" target */ = {
 			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
 			membershipExceptions = (
 				Info.plist,
@@ -51,7 +51,7 @@
 		114089992FA2B48E0010B626 /* SketchPets */ = {
 			isa = PBXFileSystemSynchronizedRootGroup;
 			exceptions = (
-				11408A912FB300000010B626 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+				11408A912FB300000010B626 /* Exceptions for "SketchPets" folder in "SketchPets" target */,
 			);
 			path = SketchPets;
 			sourceTree = "<group>";

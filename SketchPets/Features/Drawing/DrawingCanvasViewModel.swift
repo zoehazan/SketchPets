@@ -1,5 +1,6 @@
 import PencilKit
 import SwiftUI
+import UIKit
 
 @MainActor
 final class DrawingCanvasViewModel: ObservableObject {
@@ -7,6 +8,7 @@ final class DrawingCanvasViewModel: ObservableObject {
     @Published var isGenerating = false
     @Published var errorMessage: String?
     @Published var generatedPet: GeneratedPet?
+    @Published var drawingImage: UIImage?
     @Published var showResult = false
 
     func undo() {
@@ -28,6 +30,7 @@ final class DrawingCanvasViewModel: ObservableObject {
         let image = canvasView.drawing.image(from: canvasView.bounds, scale: UIScreen.main.scale)
         do {
             generatedPet = try await AIService.shared.generatePet(from: image)
+            drawingImage = image
             showResult = true
         } catch {
             errorMessage = error.localizedDescription
