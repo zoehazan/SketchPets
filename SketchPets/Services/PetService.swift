@@ -81,28 +81,14 @@ final class PetService {
         request.setValue(supabaseAnonKey, forHTTPHeaderField: "apikey")
         request.setValue("Bearer \(accessToken)", forHTTPHeaderField: "Authorization")
 
-        guard let (data, response) = try? await URLSession.shared.data(for: request) else {
-            print("[PetService] loadCurrentPet: network request failed")
-            return nil
-        }
-        let status = (response as? HTTPURLResponse)?.statusCode ?? -1
-        let body = String(data: data, encoding: .utf8) ?? "<unreadable>"
-        print("[PetService] loadCurrentPet: status=\(status) body=\(body)")
+        guard let (data, _) = try? await URLSession.shared.data(for: request),
+              let records = try? JSONDecoder().decode([PetRecord].self, from: data),
+              let record = records.first else { return nil }
 
-        guard let records = try? JSONDecoder().decode([PetRecord].self, from: data) else {
-            print("[PetService] loadCurrentPet: JSON decode failed")
-            return nil
-        }
-        guard let record = records.first else {
-            print("[PetService] loadCurrentPet: no records found for userId=\(userId)")
-            return nil
-        }
-        let spriteUrl = record.sprite_url ?? record.drawing_url ?? ""
-        print("[PetService] loadCurrentPet: found pet '\(record.name)' spriteUrl=\(spriteUrl)")
         return GeneratedPet(
             name: record.name,
             personality: record.personality,
-            spriteUrl: spriteUrl
+            spriteUrl: record.sprite_url ?? record.drawing_url ?? ""
         )
     }
 }

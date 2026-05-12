@@ -7,6 +7,7 @@ final class AppState: ObservableObject {
     @Published var currentPet: GeneratedPet?
     @Published var selectedTab: Tab = .home
 
+    private(set) var accessToken: String?
     private var audioPlayer: AVAudioPlayer?
 
     enum Tab {
@@ -15,10 +16,13 @@ final class AppState: ObservableObject {
 
     func loadPet() async {
         guard let session = try? await supabase.auth.session else { return }
-        currentPet = await PetService.shared.loadCurrentPet(
+        accessToken = session.accessToken
+        if let pet = await PetService.shared.loadCurrentPet(
             accessToken: session.accessToken,
             userId: session.user.id.uuidString.lowercased()
-        )
+        ) {
+            currentPet = pet
+        }
     }
 
     func playWelcomeBack() {

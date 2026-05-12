@@ -1,5 +1,4 @@
 import SpriteKit
-import Supabase
 
 final class HomeScene: SKScene {
 
@@ -18,6 +17,7 @@ final class HomeScene: SKScene {
     // MARK: - State
     private var pet: GeneratedPet?
     private var petNode: SKSpriteNode?
+    private var accessToken: String?
 
     // MARK: - Init
     override init(size: CGSize = .zero) {
@@ -35,17 +35,11 @@ final class HomeScene: SKScene {
     }
 
     // MARK: - Public
-    func updatePet(_ newPet: GeneratedPet?) {
-        guard newPet?.spriteUrl != pet?.spriteUrl else {
-            print("[HomeScene] updatePet: skipped (same URL)")
-            return
-        }
+    func updatePet(_ newPet: GeneratedPet?, accessToken: String?) {
+        guard newPet?.spriteUrl != pet?.spriteUrl else { return }
         pet = newPet
-        print("[HomeScene] updatePet: pet=\(newPet?.name ?? "nil"), size=\(size)")
-        guard size.width > 0 else {
-            print("[HomeScene] updatePet: size not ready, pet stored for didMove")
-            return
-        }
+        self.accessToken = accessToken
+        guard size.width > 0 else { return }
         petNode?.removeFromParent()
         petNode = nil
         addPetNode()
@@ -91,11 +85,9 @@ final class HomeScene: SKScene {
     }
 
     private func addPetNode() {
-        guard let urlString = pet?.spriteUrl, let url = URL(string: urlString) else {
-            print("[HomeScene] addPetNode: no valid URL, pet=\(pet?.name ?? "nil")")
-            return
-        }
-        print("[HomeScene] addPetNode: loading from \(urlString)")
+        guard let urlString = pet?.spriteUrl,
+              let url = URL(string: urlString.replacingOccurrences(of: "/object/public/", with: "/object/"))
+        else { return }
 
         let node = SKSpriteNode(color: .clear, size: petSize)
         node.anchorPoint = CGPoint(x: 0.5, y: 0)
@@ -106,35 +98,27 @@ final class HomeScene: SKScene {
         addChild(node)
         petNode = node
 
-        loadImage(from: url, into: node)
-    }
-
-    private func loadImage(from url: URL, into node: SKSpriteNode) {
-        // Private bucket: strip "/public" from the path for authenticated access
-        let authenticatedURL = URL(string: url.absoluteString.replacingOccurrences(of: "/object/public/", with: "/object/")) ?? url
-        var request = URLRequest(url: authenticatedURL)
-        if let token = supabase.auth.currentSession?.accessToken {
-            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
-            request.setValue(supabaseAnonKey, forHTTPHeaderField: "apikey")
-        }
-        URLSession.shared.dataTask(with: request) { [weak node] data, response, error in
-            if let error = error {
-                print("[HomeScene] loadImage error: \(error)")
-                return
-            }
-            let status = (response as? HTTPURLResponse)?.statusCode ?? -1
-            guard let data, let image = UIImage(data: data) else {
-                print("[HomeScene] loadImage: failed to create UIImage, status=\(status), dataSize=\(data?.count ?? 0)")
-                return
-            }
-            print("[HomeScene] loadImage: success, imageSize=\(image.size)")
+        let token = accessToken
+        Task { [weak node] in
+            guard let image = await Self.fetchImage(from: url, accessToken: token) else { return }
             let texture = SKTexture(image: image)
-            DispatchQueue.main.async {
+            await MainActor.run {
                 node?.texture = texture
                 node?.color = .white
                 node?.colorBlendFactor = 0
                 node?.run(SKAction.fadeIn(withDuration: 0.3))
             }
-        }.resume()
+        }
+    }
+
+    private static func fetchImage(from url: URL, accessToken: String?) async -> UIImage? {
+        var request = URLRequest(url: url)
+        if let token = accessToken {
+            request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+            request.setValue(supabaseAnonKey, forHTTPHeaderField: "apikey")
+        }
+        guard let (data, _) = try? await URLSession.shared.data(for: request),
+              let image = UIImage(data: data) else { return nil }
+        return image
     }
 }

@@ -42,7 +42,4 @@ actor AIService {
         return pet
     }
 
-    func generateSprite(prompt: String) async -> URL? {
-        return nil
-    }
 }

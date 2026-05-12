@@ -9,10 +9,10 @@ struct HomeView: View {
         SpriteView(scene: scene)
             .ignoresSafeArea()
             .onAppear {
-                scene.updatePet(appState.currentPet)
+                scene.updatePet(appState.currentPet, accessToken: appState.accessToken)
             }
             .onChange(of: appState.currentPet?.spriteUrl) { _, _ in
-                scene.updatePet(appState.currentPet)
+                scene.updatePet(appState.currentPet, accessToken: appState.accessToken)
             }
     }
 }
