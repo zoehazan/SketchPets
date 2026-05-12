@@ -25,8 +25,8 @@ struct DrawingCanvasView: View {
                 Text(viewModel.errorMessage ?? "")
             }
             .sheet(isPresented: $viewModel.showResult) {
-                if let pet = viewModel.generatedPet {
-                    PetResultView(pet: pet)
+                if let pet = viewModel.generatedPet, let drawing = viewModel.drawingImage {
+                    PetResultView(pet: pet, drawing: drawing)
                 }
             }
         }

@@ -15,7 +15,10 @@ final class AuthViewModel: ObservableObject {
     // MARK: - Session check
 
     func checkExistingSession() async {
-        appState.isAuthenticated = supabase.auth.currentSession != nil
+        guard supabase.auth.currentSession != nil else { return }
+        await appState.loadPet()
+        appState.isAuthenticated = true
+        appState.playWelcomeBack()
     }
 
     // MARK: - Sign out
@@ -25,7 +28,7 @@ final class AuthViewModel: ObservableObject {
             try await supabase.auth.signOut()
             self.appState.isAuthenticated = false
             self.appState.currentPet = nil
-            self.appState.selectedTab = .draw
+            self.appState.selectedTab = .home
         }
     }
 
@@ -35,7 +38,9 @@ final class AuthViewModel: ObservableObject {
         guard validate(email: email, password: password) else { return }
         await perform {
             try await supabase.auth.signIn(email: email, password: password)
+            await self.appState.loadPet()
             self.appState.isAuthenticated = true
+            self.appState.playWelcomeBack()
         }
     }
 
@@ -80,7 +85,9 @@ final class AuthViewModel: ObservableObject {
                 idToken: idToken,
                 accessToken: result.user.accessToken.tokenString
             ))
+            await self.appState.loadPet()
             self.appState.isAuthenticated = true
+            self.appState.playWelcomeBack()
         }
     }
 
