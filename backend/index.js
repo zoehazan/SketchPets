@@ -49,19 +49,19 @@ Look at this sketch and respond with ONLY valid JSON — no markdown, no explana
     return res.status(500).json({ error: "Failed to parse Claude response" });
   }
 
-  // 2. Generate the sprite with GPT Image 1
+  // 2. Generate the sprite with GPT Image 1 (always returns base64)
   const imageResponse = await openai.images.generate({
     model: "gpt-image-1",
     prompt: petData.imagePrompt,
     n: 1,
     size: "1024x1024",
-    response_format: "url",
   });
 
+  const base64 = imageResponse.data[0].b64_json;
   res.json({
     name: petData.name,
     personality: petData.personality,
-    spriteUrl: imageResponse.data[0].url,
+    spriteUrl: `data:image/png;base64,${base64}`,
   });
 });
 
