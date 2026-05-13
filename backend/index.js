@@ -52,7 +52,7 @@ Look at this sketch and respond with ONLY valid JSON — no markdown, no explana
   // 2. Generate the sprite with GPT Image 1 (always returns base64)
   const imageResponse = await openai.images.generate({
     model: "gpt-image-1",
-    prompt: petData.imagePrompt,
+    prompt: `${petData.imagePrompt} The character must be on a fully transparent background with no floor, shadow, or background elements whatsoever.`,
     n: 1,
     size: "1024x1024",
   });

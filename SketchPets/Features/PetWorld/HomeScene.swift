@@ -91,7 +91,7 @@ final class HomeScene: SKScene {
 
         let node = SKSpriteNode(color: .clear, size: petSize)
         node.anchorPoint = CGPoint(x: 0.5, y: 0)
-        node.position    = CGPoint(x: 0, y: seamY - 20)
+        node.position    = CGPoint(x: 0, y: seamY - size.height * floorRatio * 0.4)
         node.zPosition   = 2
         node.name        = "pet"
         node.alpha       = 0
