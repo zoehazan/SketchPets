@@ -9,24 +9,25 @@ struct PetResultView: View {
     @State private var isSaving = false
     @State private var errorMessage: String?
 
+    private var spriteImage: UIImage? {
+        guard pet.spriteUrl.hasPrefix("data:"),
+              let commaIndex = pet.spriteUrl.firstIndex(of: ","),
+              let data = Data(base64Encoded: String(pet.spriteUrl[pet.spriteUrl.index(after: commaIndex)...]))
+        else { return nil }
+        return UIImage(data: data)
+    }
+
     var body: some View {
         NavigationStack {
             VStack(spacing: 24) {
-                AsyncImage(url: URL(string: pet.spriteUrl)) { phase in
-                    switch phase {
-                    case .success(let image):
-                        image
-                            .resizable()
-                            .scaledToFit()
-                            .frame(width: 240, height: 240)
-                    case .failure:
-                        Image(systemName: "photo")
-                            .font(.system(size: 80))
-                            .foregroundStyle(.secondary)
-                    default:
-                        ProgressView()
-                            .frame(width: 240, height: 240)
-                    }
+                if let image = spriteImage {
+                    Image(uiImage: image)
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: 240, height: 240)
+                } else {
+                    ProgressView()
+                        .frame(width: 240, height: 240)
                 }
 
                 Text(pet.name)

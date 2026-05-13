@@ -21,10 +21,11 @@ final class PetService {
         let drawingPath = "\(userPrefix)/drawing_\(UUID().uuidString.lowercased()).png"
         let drawingUrl = try await uploadFile(data: drawingData, path: drawingPath, contentType: "image/png", accessToken: accessToken)
 
-        // Download sprite from DALL-E and re-upload to storage so the URL never expires
+        // Decode base64 sprite and upload to storage so it never expires
         let persistentSpriteUrl: String
-        if let spriteURL = URL(string: pet.spriteUrl),
-           let (spriteData, _) = try? await URLSession.shared.data(from: spriteURL),
+        if pet.spriteUrl.hasPrefix("data:"),
+           let commaIndex = pet.spriteUrl.firstIndex(of: ","),
+           let spriteData = Data(base64Encoded: String(pet.spriteUrl[pet.spriteUrl.index(after: commaIndex)...])),
            !spriteData.isEmpty {
             let spritePath = "\(userPrefix)/sprite_\(UUID().uuidString.lowercased()).png"
             persistentSpriteUrl = try await uploadFile(data: spriteData, path: spritePath, contentType: "image/png", accessToken: accessToken)
