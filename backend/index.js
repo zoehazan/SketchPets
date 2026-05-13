@@ -49,9 +49,9 @@ Look at this sketch and respond with ONLY valid JSON — no markdown, no explana
     return res.status(500).json({ error: "Failed to parse Claude response" });
   }
 
-  // 2. Generate the sprite with DALL-E 3
+  // 2. Generate the sprite with GPT Image 1
   const imageResponse = await openai.images.generate({
-    model: "dall-e-3",
+    model: "gpt-image-1",
     prompt: petData.imagePrompt,
     n: 1,
     size: "1024x1024",
