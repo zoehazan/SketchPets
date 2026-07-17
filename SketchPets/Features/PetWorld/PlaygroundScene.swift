@@ -31,18 +31,18 @@ final class PlaygroundScene: SKScene {
     }
 
     private func buildScene() {
-        addLayer(assetFolder: "Background", nodeName: "background", zPosition: 0)
-        addLayer(assetFolder: "Carousel", nodeName: "carousel", zPosition: 1)
-        addLayer(assetFolder: "Jump Rope", nodeName: "jumpRope", zPosition: 1)
-        addLayer(assetFolder: "Sandbox", nodeName: "sandbox", zPosition: 1)
+        addLayer(assetFolder: "Background", frameSuffix: "", nodeName: "background", zPosition: 0)
+        addLayer(assetFolder: "Sandbox", frameSuffix: " Background Removed", nodeName: "sandbox", zPosition: 1)
+        addLayer(assetFolder: "Jump Rope", frameSuffix: " Background Removed", nodeName: "jumpRope", zPosition: 2)
+        addLayer(assetFolder: "Carousel", frameSuffix: " Background Removed", nodeName: "carousel", zPosition: 3)
         layoutFullScreenNodes()
     }
 
-    private func addLayer(assetFolder: String, nodeName: String, zPosition: CGFloat) {
+    private func addLayer(assetFolder: String, frameSuffix: String, nodeName: String, zPosition: CGFloat) {
         var textures: [SKTexture] = []
         textures.reserveCapacity(Self.frameCount)
         for index in 0..<Self.frameCount {
-            let assetName = "\(assetFolder)/frame_\(String(format: "%04d", index))"
+            let assetName = "\(assetFolder)/frame_\(String(format: "%04d", index))\(frameSuffix)"
             if index == 0, Self.interactiveNames.contains(nodeName) {
                 hitTestImages[nodeName] = UIImage(named: assetName)
             }
