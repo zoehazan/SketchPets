@@ -2,6 +2,7 @@ import SwiftUI
 
 struct ContentView: View {
     @EnvironmentObject var appState: AppState
+    @State private var showPlayground = false // TEMP: remove once Playground has a real tab
 
     var body: some View {
         NavigationStack {
@@ -19,11 +20,20 @@ struct ContentView: View {
                     .tag(AppState.Tab.shop)
             }
             .toolbar {
+                ToolbarItem(placement: .topBarLeading) {
+                    Button("Playground") {
+                        showPlayground = true
+                    }
+                }
                 ToolbarItem(placement: .topBarTrailing) {
                     Button("Log Out") {
                         Task { await AuthViewModel(appState: appState).signOut() }
                     }
                 }
+            }
+            .sheet(isPresented: $showPlayground) {
+                PlaygroundView()
+                    .environmentObject(appState)
             }
         }
     }
