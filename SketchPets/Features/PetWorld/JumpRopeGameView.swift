@@ -8,8 +8,15 @@ struct JumpRopeGameView: View {
 
     @State private var scene = JumpRopeScene()
     @State private var score = 0
-    @State private var highScore = JumpRopeHighScoreStore.shared.highScore
+    @State private var highScore = 0
     @State private var phase: GamePhase = .ready
+
+    @State private var userId: UUID?
+    @State private var walletBalance = 0
+    @State private var beatHighScore = false
+    @State private var reward: CoinRewardBreakdown?
+
+    private static let minigameId = "jump_rope"
 
     var body: some View {
         ZStack {
@@ -66,12 +73,36 @@ struct JumpRopeGameView: View {
             scene.onScoreChange = { newScore in score = newScore }
             scene.onGameOver = { finalScore in
                 phase = .gameOver
-                if finalScore > JumpRopeHighScoreStore.shared.highScore {
-                    JumpRopeHighScoreStore.shared.highScore = finalScore
-                }
-                highScore = JumpRopeHighScoreStore.shared.highScore
+                Task { await handleGameOver(finalScore: finalScore) }
             }
             scene.loadPet(spriteUrl: appState.currentPet?.spriteUrl, accessToken: appState.accessToken)
+            Task { await loadPlayerData() }
+        }
+    }
+
+    private func loadPlayerData() async {
+        guard let session = try? await supabase.auth.session else { return }
+        let id = session.user.id
+        userId = id
+        async let fetchedHighScore = HighScoreService.shared.fetchHighScore(userId: id, minigame: Self.minigameId)
+        async let fetchedBalance = WalletService.shared.fetchBalance(userId: id)
+        highScore = await fetchedHighScore
+        walletBalance = await fetchedBalance
+    }
+
+    private func handleGameOver(finalScore: Int) async {
+        beatHighScore = finalScore > highScore
+        let breakdown = CoinReward.calculate(score: finalScore, beatHighScore: beatHighScore)
+        reward = breakdown
+
+        guard let userId else { return }
+
+        if beatHighScore {
+            highScore = finalScore
+            try? await HighScoreService.shared.updateHighScore(userId: userId, minigame: Self.minigameId, newScore: finalScore)
+        }
+        if let newBalance = try? await WalletService.shared.addCoins(userId: userId, amount: breakdown.total) {
+            walletBalance = newBalance
         }
     }
 
@@ -96,7 +127,36 @@ struct JumpRopeGameView: View {
                 .font(.title)
             Text("Score: \(score)")
                 .font(.title3)
+
+            if beatHighScore {
+                Text("New high score! +50 bonus coins")
+                    .font(.headline)
+                    .foregroundStyle(.yellow)
+            }
+
+            if let reward {
+                VStack(alignment: .leading, spacing: 4) {
+                    if reward.tenJumpMilestones > 0 {
+                        Text("\(reward.tenJumpMilestones) × 10 jumps: +\(reward.tenJumpCoins) coins")
+                    }
+                    if reward.twentyFiveJumpMilestones > 0 {
+                        Text("\(reward.twentyFiveJumpMilestones) × 25 jump bonus: +\(reward.twentyFiveJumpCoins) coins")
+                    }
+                    if reward.highScoreBonusCoins > 0 {
+                        Text("High score bonus: +\(reward.highScoreBonusCoins) coins")
+                    }
+                    Text("Total earned: +\(reward.total) coins")
+                        .fontWeight(.bold)
+                }
+                .font(.subheadline)
+
+                Text("Wallet balance: \(walletBalance)")
+                    .font(.headline)
+            }
+
             Button("Try Again") {
+                reward = nil
+                beatHighScore = false
                 scene.reset()
                 beginCountdown()
             }
@@ -150,14 +210,6 @@ private struct OutlinedText: View {
                 .foregroundStyle(.white)
         }
     }
-}
-
-// MARK: - High score (session-lifetime, in-memory)
-
-private final class JumpRopeHighScoreStore {
-    static let shared = JumpRopeHighScoreStore()
-    var highScore = 0
-    private init() {}
 }
 
 // MARK: - Scene
